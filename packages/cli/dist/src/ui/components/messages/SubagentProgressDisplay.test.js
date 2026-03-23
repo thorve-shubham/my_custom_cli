@@ -1,0 +1,150 @@
+import { jsx as _jsx } from "react/jsx-runtime";
+/**
+ * @license
+ * Copyright 2025 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+import { render, cleanup } from '../../../test-utils/render.js';
+import { SubagentProgressDisplay } from './SubagentProgressDisplay.js';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { Text } from 'ink';
+vi.mock('ink-spinner', () => ({
+    default: () => _jsx(Text, { children: "\u280B" }),
+}));
+describe('<SubagentProgressDisplay />', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        cleanup();
+    });
+    it('renders correctly with description in args', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '1',
+                    type: 'tool_call',
+                    content: 'run_shell_command',
+                    args: '{"command": "echo hello", "description": "Say hello"}',
+                    status: 'running',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('renders correctly with displayName and description from item', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '1',
+                    type: 'tool_call',
+                    content: 'run_shell_command',
+                    displayName: 'RunShellCommand',
+                    description: 'Executing echo hello',
+                    args: '{"command": "echo hello"}',
+                    status: 'running',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('renders correctly with command fallback', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '2',
+                    type: 'tool_call',
+                    content: 'run_shell_command',
+                    args: '{"command": "echo hello"}',
+                    status: 'running',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('renders correctly with file_path', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '3',
+                    type: 'tool_call',
+                    content: 'write_file',
+                    args: '{"file_path": "/tmp/test.txt", "content": "foo"}',
+                    status: 'completed',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('truncates long args', async () => {
+        const longDesc = 'This is a very long description that should definitely be truncated because it exceeds the limit of sixty characters.';
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '4',
+                    type: 'tool_call',
+                    content: 'run_shell_command',
+                    args: JSON.stringify({ description: longDesc }),
+                    status: 'running',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('renders thought bubbles correctly', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '5',
+                    type: 'thought',
+                    content: 'Thinking about life',
+                    status: 'running',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('renders cancelled state correctly', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [],
+            state: 'cancelled',
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+    it('renders "Request cancelled." with the info icon', async () => {
+        const progress = {
+            isSubagentProgress: true,
+            agentName: 'TestAgent',
+            recentActivity: [
+                {
+                    id: '6',
+                    type: 'thought',
+                    content: 'Request cancelled.',
+                    status: 'error',
+                },
+            ],
+        };
+        const { lastFrame } = await render(_jsx(SubagentProgressDisplay, { progress: progress, terminalWidth: 80 }));
+        expect(lastFrame()).toMatchSnapshot();
+    });
+});
+//# sourceMappingURL=SubagentProgressDisplay.test.js.map

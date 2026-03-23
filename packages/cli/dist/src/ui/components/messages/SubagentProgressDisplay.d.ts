@@ -1,0 +1,13 @@
+/**
+ * @license
+ * Copyright 2025 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+import type React from 'react';
+import type { SubagentProgress } from '@google/gemini-cli-core';
+export interface SubagentProgressDisplayProps {
+    progress: SubagentProgress;
+    terminalWidth: number;
+}
+export declare const formatToolArgs: (args?: string) => string;
+export declare const SubagentProgressDisplay: React.FC<SubagentProgressDisplayProps>;
