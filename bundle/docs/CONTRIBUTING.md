@@ -1,1 +1,0 @@
-/Users/thorve_shubham/Developer/Projects/cli/gemini-cli/CONTRIBUTING.md
